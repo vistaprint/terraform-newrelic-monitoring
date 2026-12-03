@@ -1,5 +1,16 @@
+locals {
+  latency_filter_clause = var.latency_nrql_filter == null ? "" : " AND (${var.latency_nrql_filter})"
+}
+
 resource "newrelic_service_level" "latency" {
   count = var.create_default_slos == true ? 1 : 0
+
+  lifecycle {
+    precondition {
+      condition     = var.latency_slo_duration_threshold != null
+      error_message = "latency_slo_duration_threshold must be set when create_default_slos is true"
+    }
+  }
 
   guid        = data.newrelic_entity.app.guid
   name        = "Latency"
@@ -9,11 +20,11 @@ resource "newrelic_service_level" "latency" {
     account_id = var.newrelic_account_id
     valid_events {
       from  = "Transaction"
-      where = "entityGuid = '${data.newrelic_entity.app.guid}' AND (transactionType = 'Web')"
+      where = "entityGuid = '${data.newrelic_entity.app.guid}' AND (transactionType = 'Web')${local.latency_filter_clause}"
     }
     good_events {
       from  = "Transaction"
-      where = "entityGuid = '${data.newrelic_entity.app.guid}' AND (transactionType = 'Web') AND duration < ${var.latency_slo_duration_threshold}"
+      where = "entityGuid = '${data.newrelic_entity.app.guid}' AND (transactionType = 'Web')${local.latency_filter_clause} AND duration < ${var.latency_slo_duration_threshold}"
     }
   }
 

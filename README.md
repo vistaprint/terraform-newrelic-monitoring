@@ -87,4 +87,16 @@ latency_slo_target = 99.99
 latency_slo_duration_threshold = 0.1
 ```
 
+`latency_slo_duration_threshold` is only required when `create_default_slos` is `true`.
+
+### Scoping the latency alerts and SLO
+
+By default the two latency alerts and the latency SLO consider every Transaction, including health checks and CORS preflights. To narrow them to some requests, set `latency_nrql_filter` to an NRQL condition:
+
+```
+latency_nrql_filter = "name LIKE 'WebTransaction/Expressjs/POST/%/validate/%'"
+```
+
+The condition is wrapped in parentheses and added to the existing `WHERE` clauses. The availability SLO and the other alerts are not affected.
+
 For more details about these parameters, please check the [official documentation](https://docs.newrelic.com/docs/service-level-management/intro-slm/).
