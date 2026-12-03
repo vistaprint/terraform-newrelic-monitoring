@@ -281,7 +281,14 @@ variable "latency_slo_target" {
 
 variable "latency_slo_duration_threshold" {
   type        = number
-  description = "Duration threshold for the latency SLO (in seconds)"
+  default     = null
+  description = "Duration threshold for the latency SLO (in seconds). Required when create_default_slos is true"
+}
+
+variable "latency_nrql_filter" {
+  type        = string
+  default     = null
+  description = "Optional NRQL condition that narrows the Transactions used by the latency alerts and the latency SLO, e.g. \"name LIKE 'WebTransaction/Expressjs/POST/%/validate/%'\". It is wrapped in parentheses and ANDed with the existing filters. When null, all Transactions are used"
 }
 
 variable "availability_slo_target" {

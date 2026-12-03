@@ -163,7 +163,7 @@ resource "newrelic_nrql_alert_condition" "high_latency_urgent" {
     query = <<-EOF
         SELECT percentile(duration * 1000, 50)
         FROM Transaction
-        WHERE appName = '${var.newrelic_fully_qualified_app_name}'
+        WHERE appName = '${var.newrelic_fully_qualified_app_name}'${local.latency_filter_clause}
         EOF
   }
 }
@@ -267,7 +267,7 @@ resource "newrelic_nrql_alert_condition" "high_latency_non_urgent" {
     query = <<-EOF
         SELECT percentile(duration * 1000, 99)
         FROM Transaction
-        WHERE appName = '${var.newrelic_fully_qualified_app_name}'
+        WHERE appName = '${var.newrelic_fully_qualified_app_name}'${local.latency_filter_clause}
         EOF
   }
 }
